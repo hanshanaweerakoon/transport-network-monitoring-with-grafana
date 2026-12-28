@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1490" viewBox="0 0 1600 1490" role="img" aria-labelledby="title desc">
+<title id="title">Transport Network Monitoring Architecture</title>
+<desc id="desc">A clear five-layer architecture showing network devices monitored by Telegraf, metrics stored in VictoriaMetrics, dashboards in Grafana, drill-down dashboards, and daily automation scripts using MySQL.</desc>
+<defs>
+  <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#52647a"/></marker>
+  <marker id="arrowGreen" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="#23845b"/></marker>
+  <style>
+    .title{font:700 38px Arial,sans-serif;fill:#14243a}.subtitle{font:18px Arial,sans-serif;fill:#53657b}
+    .section{font:700 17px Arial,sans-serif;letter-spacing:1.5px;fill:#52647a}
+    .head{font:700 23px Arial,sans-serif;fill:#14243a}.body{font:17px Arial,sans-serif;fill:#34465c}.small{font:15px Arial,sans-serif;fill:#53657b}
+    .tiny{font:14px Arial,sans-serif;fill:#53657b}.card{stroke-width:2}.line{stroke:#52647a;stroke-width:3;fill:none;marker-end:url(#arrow)}
+    .greenline{stroke:#23845b;stroke-width:3;fill:none;marker-end:url(#arrowGreen)}
+  </style>
+</defs>
+<rect width="1600" height="1400" fill="#f7f9fc"/>
+<text x="70" y="72" class="title">Transport Network Monitoring</text>
+<text x="70" y="108" class="subtitle">End-to-end flow: devices → SNMP collection → time-series storage → Grafana dashboards</text>
+
+<!-- Layer 1 -->
+<text x="70" y="158" class="section">1  NETWORK DEVICES</text>
+<rect x="70" y="180" width="1460" height="170" rx="18" fill="#eef3fa" stroke="#c6d2e1" class="card"/>
+<rect x="95" y="205" width="330" height="120" rx="14" fill="#ffffff" stroke="#a9bad0" class="card"/>
+<text x="120" y="240" class="head">CSR routers</text><text x="120" y="272" class="body">~3,500 devices</text><text x="120" y="300" class="small">Traffic interfaces and counters</text>
+<rect x="450" y="205" width="330" height="120" rx="14" fill="#ffffff" stroke="#a9bad0" class="card"/>
+<text x="475" y="240" class="head">AGG / CORE</text><text x="475" y="272" class="body">PE + BE nodes</text><text x="475" y="300" class="small">Transport and aggregation devices</text>
+<rect x="805" y="205" width="330" height="120" rx="14" fill="#ffffff" stroke="#a9bad0" class="card"/>
+<text x="830" y="240" class="head">ISP international</text><text x="830" y="272" class="body">SING / MUMB / FRAN</text><text x="830" y="300" class="small">International-facing routers</text>
+<rect x="1160" y="205" width="345" height="120" rx="14" fill="#ffffff" stroke="#a9bad0" class="card"/>
+<text x="1185" y="240" class="head">Probe routers</text><text x="1185" y="272" class="body">Cisco IP SLA</text><text x="1185" y="300" class="small">RTT measurements</text>
+
+<!-- Layer 2 -->
+<path d="M800 351 L800 390" class="line"/><text x="70" y="420" class="section">2  COLLECTION — 7 TELEGRAF INSTANCES</text>
+<rect x="70" y="442" width="1460" height="250" rx="18" fill="#edf7f2" stroke="#b9d9c9" class="card"/>
+<text x="100" y="480" class="head">SNMPv3 polling</text><text x="100" y="510" class="body">IF-MIB + vendor MIBs · port 161</text>
+<rect x="95" y="530" width="495" height="132" rx="13" fill="#ffffff" stroke="#8ebda6" class="card"/>
+<text x="120" y="565" class="head">Instances 1–4 · CSR traffic</text><text x="120" y="596" class="body">80 batch files × 50 IPs</text><text x="120" y="625" class="small">IF-MIB counters · configs regenerated nightly</text>
+<rect x="615" y="530" width="340" height="132" rx="13" fill="#ffffff" stroke="#8ebda6" class="card"/>
+<text x="640" y="565" class="head">Instance 5 · AGG + ISP</text><text x="640" y="596" class="body">AGG / CORE / PE / ISP nodes</text><text x="640" y="625" class="small">Static config · 10-minute interval</text>
+<rect x="980" y="530" width="235" height="132" rx="13" fill="#ffffff" stroke="#8ebda6" class="card"/>
+<text x="1005" y="565" class="head">Instance 6</text><text x="1005" y="596" class="body">Power MIB</text><text x="1005" y="625" class="small">20-minute interval · 8 files</text>
+<rect x="1240" y="530" width="265" height="132" rx="13" fill="#ffffff" stroke="#8ebda6" class="card"/>
+<text x="1265" y="565" class="head">Instance 7</text><text x="1265" y="596" class="body">Cisco RTTMON</text><text x="1265" y="625" class="small">RTT probe data</text>
+
+<!-- Layer 3 -->
+<path d="M800 693 L800 732" class="line"/><text x="70" y="762" class="section">3  METRICS STORAGE</text>
+<rect x="70" y="784" width="1460" height="145" rx="18" fill="#edf2fc" stroke="#c2cfee" class="card"/>
+<rect x="290" y="807" width="1020" height="100" rx="15" fill="#ffffff" stroke="#8ea5dd" class="card"/>
+<text x="800" y="846" text-anchor="middle" class="head">VictoriaMetrics · single-node</text>
+<text x="800" y="878" text-anchor="middle" class="body">PromQL-compatible time-series database · 12-month retention</text>
+<text x="800" y="903" text-anchor="middle" class="small">Metrics: metrotraffic_ · saaprobe_ · router_power_</text>
+<path d="M800 930 L800 969" class="line"/><text x="70" y="999" class="section">4  VISUALISATION — GRAFANA 12.x</text>
+<rect x="70" y="1020" width="1460" height="205" rx="18" fill="#fff5eb" stroke="#f0d2ae" class="card"/>
+<text x="100" y="1058" class="head">Datasource: VictoriaMetrics · PromQL queries</text>
+<rect x="95" y="1080" width="440" height="118" rx="13" fill="#ffffff" stroke="#ddb47e" class="card"/>
+<text x="120" y="1114" class="head">Transport network folder</text><text x="120" y="1145" class="body">Traffic graphs · per device · metro/ISP</text><text x="120" y="1174" class="small">Peak / P95 / speed · all interfaces · CDN totals</text>
+<rect x="580" y="1080" width="440" height="118" rx="13" fill="#ffffff" stroke="#ddb47e" class="card"/>
+<text x="605" y="1114" class="head">RTT graphs</text><text x="605" y="1145" class="body">P25–P95 table · probe time-series</text><text x="605" y="1174" class="small">Colour thresholds</text>
+<rect x="1065" y="1080" width="440" height="118" rx="13" fill="#ffffff" stroke="#ddb47e" class="card"/>
+<text x="1090" y="1114" class="head">Power table</text><text x="1090" y="1145" class="body">Average / P95 / peak per device</text><text x="1090" y="1174" class="small">Power graphs · watts over time</text>
+
+<!-- Bottom split -->
+<text x="70" y="1270" class="section">5  DRILL-DOWN + DAILY AUTOMATION</text>
+<rect x="70" y="1292" width="700" height="150" rx="16" fill="#f4effb" stroke="#c8b7e6" class="card"/>
+<text x="95" y="1328" class="head">Maintenance folder · click a row</text>
+<text x="95" y="1362" class="body">Traffic: in/out + P95 + total bytes</text>
+<text x="95" y="1390" class="small">RTT: raw series by probe  ·  Power: watts + P95 reference</text>
+<rect x="800" y="1292" width="730" height="150" rx="16" fill="#eef7eb" stroke="#b9d7a9" class="card"/>
+<text x="825" y="1328" class="head">Daily cron automation</text>
+<text x="825" y="1362" class="body">MySQL: mygrafanadata · table: isisips</text>
+<text x="825" y="1390" class="small">collect_isis_lsdb.py → parse_isis_lsdb.py → generate_*_configs.py</text>
+<text x="825" y="1418" class="small">Builds device inventory + Telegraf .conf files, then restarts instances</text>
+</svg>
